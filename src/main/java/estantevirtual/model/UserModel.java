@@ -28,6 +28,8 @@ public class UserModel {
 
     public int getLevel () { return level; }
 
+    public int getXp () { return xp; }
+
     public List<UserMediaModel> getShelf () { return shelf; }
 
     public void addToShelf (UserMediaModel userMediaModel) { shelf.add(userMediaModel); }
