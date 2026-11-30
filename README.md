@@ -24,6 +24,7 @@ O sistema também contará com elementos de gamificação, incentivando o progre
 |---|---|
 | Java | Desenvolvimento da aplicação |
 | Java Swing | Interface gráfica |
+| FlatLaf | Tema da interface Swing |
 | Git e GitHub | Versionamento e colaboração |
 | VS Code / IntelliJ IDEA | Ambiente de desenvolvimento |
 | Assert (Java) | Testes unitários iniciais |
@@ -118,9 +119,24 @@ As pastas de pacotes e testes ainda estão vazias. O Git passa a versioná-las q
 
 ## 🚀 Instalação e execução
 
-O projeto está em fase inicial de desenvolvimento.
+Use o JDK 21 e salve o [FlatLaf 3.8](https://repo.maven.apache.org/maven2/com/formdev/flatlaf/3.8/flatlaf-3.8.jar) como `lib/flatlaf-3.8.jar` na raiz do projeto. No PowerShell, você pode baixar o arquivo com:
 
-As instruções de compilação e execução, incluindo a versão do JDK e os comandos `javac` e `java`, serão disponibilizadas após a definição da estrutura e das dependências da aplicação.
+```powershell
+New-Item -ItemType Directory -Force -Path lib | Out-Null
+Invoke-WebRequest 'https://repo.maven.apache.org/maven2/com/formdev/flatlaf/3.8/flatlaf-3.8.jar' -OutFile 'lib/flatlaf-3.8.jar'
+```
+
+No IntelliJ, adicione o JAR ao módulo em **File → Project Structure → Modules → Dependencies** e execute o `main()` de `estantevirtual.EstanteVirtual`.
+
+Para compilar e executar pelo PowerShell a partir da raiz do projeto:
+
+```powershell
+$sources = @(Get-ChildItem src/main/java -Recurse -Filter *.java | Select-Object -ExpandProperty FullName)
+javac -encoding UTF-8 -cp 'lib/*' -d out @sources
+if ($LASTEXITCODE -eq 0) {
+    java -cp 'out;lib/*' estantevirtual.EstanteVirtual
+}
+```
 
 ## 📌 Status do projeto
 
