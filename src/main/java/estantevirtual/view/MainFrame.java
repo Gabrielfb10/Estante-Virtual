@@ -9,8 +9,11 @@ import estantevirtual.service.LibraryService;
 import estantevirtual.service.MediaService;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -30,6 +33,12 @@ public class MainFrame extends JFrame {
     private final LibraryService libraryService = new LibraryService();
     private final JComboBox<UserModel> userSelector = new JComboBox<>();
     private final JButton addMediaButton = new JButton("Adicionar obra");
+    private final JButton addExistingMediaButton = new JButton("Adicionar obra existente");
+    private final JButton progressButton = new JButton("Atualizar progresso");
+    private final JButton ratingButton = new JButton("Avaliar obra");
+    private final JButton statusButton = new JButton("Alterar status");
+    private final JButton removeButton = new JButton("Remover obra");
+    private final List<MediaModel> catalog = new ArrayList<>();
     private final DefaultTableModel shelfModel = new DefaultTableModel(
             new String[]{"Título", "Autor", "Tipo", "Progresso", "Status", "Nota"}, 0) {
         @Override
@@ -77,6 +86,11 @@ public class MainFrame extends JFrame {
         JPanel actionButtons = new JPanel(new GridLayout(0, 1, 0, 4));
         actionButtons.add(newUserButton);
         actionButtons.add(addMediaButton);
+        actionButtons.add(addExistingMediaButton);
+        actionButtons.add(progressButton);
+        actionButtons.add(ratingButton);
+        actionButtons.add(statusButton);
+        actionButtons.add(removeButton);
         JPanel actionsPanel = new JPanel(new BorderLayout());
         actionsPanel.setBorder(BorderFactory.createTitledBorder("Ações"));
         actionsPanel.add(actionButtons, BorderLayout.NORTH);
@@ -87,6 +101,12 @@ public class MainFrame extends JFrame {
 
         newUserButton.addActionListener(event -> createUser());
         addMediaButton.addActionListener(event -> addMedia());
+        addExistingMediaButton.addActionListener(event -> addExistingMedia());
+        progressButton.addActionListener(event -> updateProgress());
+        ratingButton.addActionListener(event -> rateMedia());
+        statusButton.addActionListener(event -> changeStatus());
+        removeButton.addActionListener(event -> removeMedia());
+        shelfTable.getSelectionModel().addListSelectionListener(event -> updateSelectionActions());
         userSelector.addActionListener(event -> refreshView());
         refreshView();
     }
@@ -109,6 +129,7 @@ public class MainFrame extends JFrame {
     private void refreshView() {
         UserModel user = (UserModel) userSelector.getSelectedItem();
         addMediaButton.setEnabled(user != null);
+        addExistingMediaButton.setEnabled(user != null && !availableMedia(user).isEmpty());
         UserMediaModel selected = getSelectedMedia();
         shelfTable.clearSelection();
         displayedItems = user == null ? List.of() : List.copyOf(user.getShelf());
@@ -117,6 +138,7 @@ public class MainFrame extends JFrame {
             addShelfRow(item);
         }
         emptyShelfLabel.setVisible(user != null && shelfModel.getRowCount() == 0);
+        updateSelectionActions();
 
         if (user == null) {
             shelfTitle.setText("Cadastre um usuário para começar.");
@@ -188,6 +210,7 @@ public class MainFrame extends JFrame {
                     media = mediaService.createAudioBook(nextMediaId, title, author, genre, description, size);
                 }
                 libraryService.addMedia(user, media);
+                catalog.add(media);
                 nextMediaId++;
             } catch (NumberFormatException error) {
                 JOptionPane.showMessageDialog(this, sizeLabel.getText() + ": informe um número inteiro válido.",
@@ -201,6 +224,133 @@ public class MainFrame extends JFrame {
             refreshView();
             return;
         }
+    }
+
+    private List<MediaModel> availableMedia(UserModel user) {
+        return catalog.stream()
+                .filter(media -> user.getShelf().stream().noneMatch(item -> item.getMedia() == media))
+                .toList();
+    }
+
+    private void addExistingMedia() {
+        UserModel user = (UserModel) userSelector.getSelectedItem();
+        if (user == null) {
+            return;
+        }
+        List<MediaModel> available = availableMedia(user);
+        if (available.isEmpty()) {
+            return;
+        }
+
+        JComboBox<MediaModel> mediaSelector = new JComboBox<>(available.toArray(MediaModel[]::new));
+        DefaultListCellRenderer renderer = new DefaultListCellRenderer();
+        mediaSelector.setRenderer((list, media, index, selected, hasFocus) -> {
+            String label = media == null ? "" : media.getTitle() + " · " + media.getAuthor()
+                    + " · " + media.formatSize();
+            return renderer.getListCellRendererComponent(list, label, index, selected, hasFocus);
+        });
+        if (JOptionPane.showConfirmDialog(this, mediaSelector, "Adicionar obra existente",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+            applyShelfAction(() -> libraryService.addMedia(user, (MediaModel) mediaSelector.getSelectedItem()));
+        }
+    }
+
+    private void updateSelectionActions() {
+        boolean hasSelection = shelfTable.getSelectedRow() >= 0;
+        progressButton.setEnabled(hasSelection);
+        ratingButton.setEnabled(hasSelection);
+        statusButton.setEnabled(hasSelection);
+        removeButton.setEnabled(hasSelection);
+    }
+
+    private void updateProgress() {
+        UserMediaModel item = getSelectedMedia();
+        if (item == null) {
+            return;
+        }
+        MediaModel media = item.getMedia();
+        String unit = media instanceof AudioBookModel ? "segundos" : "páginas";
+        String message = "Progresso atual: " + item.getProgress() + " / " + media.getTotalUnits()
+                + " " + unit + ".\nInforme a nova posição em " + unit + ".";
+        editNumber("Atualizar progresso", message, Integer.toString(item.getProgress()), input -> {
+            int progress;
+            try {
+                progress = Integer.parseInt(input);
+            } catch (NumberFormatException error) {
+                throw new IllegalArgumentException("Informe um número inteiro válido de " + unit + ".");
+            }
+            libraryService.updateProgress(item, progress);
+        });
+    }
+
+    private void rateMedia() {
+        UserMediaModel item = getSelectedMedia();
+        if (item == null) {
+            return;
+        }
+        String currentRating = item.getRating() == null ? "" : item.getRating().toString();
+        editNumber("Avaliar obra", "Informe uma nota de 0 a 5. Exemplo: 4,5.", currentRating, input -> {
+            double rating;
+            try {
+                rating = Double.parseDouble(input.replace(',', '.'));
+            } catch (NumberFormatException error) {
+                throw new IllegalArgumentException("Informe uma nota numérica de 0 a 5.");
+            }
+            libraryService.rateMedia(item, rating);
+        });
+    }
+
+    private void editNumber(String title, String prompt, String initialValue,
+                            Consumer<String> update) {
+        JTextField field = new JTextField(initialValue, 12);
+        while (JOptionPane.showConfirmDialog(this, new Object[]{prompt, field}, title,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+            if (applyShelfAction(() -> update.accept(field.getText().strip()))) {
+                return;
+            }
+        }
+    }
+
+    private void changeStatus() {
+        UserMediaModel item = getSelectedMedia();
+        if (item == null) {
+            return;
+        }
+        ReadingStatusEnum[] statuses = ReadingStatusEnum.values();
+        List<String> labels = Arrays.stream(statuses).map(this::statusLabel).toList();
+        String selected = (String) JOptionPane.showInputDialog(this,
+                "Status atual: " + statusLabel(item.getStatus())
+                        + ".\nMarcar como concluído registra o progresso total e o XP correspondente.",
+                "Alterar status", JOptionPane.PLAIN_MESSAGE, null, labels.toArray(String[]::new),
+                statusLabel(item.getStatus()));
+        if (selected != null) {
+            applyShelfAction(() -> libraryService.changeStatus(item, statuses[labels.indexOf(selected)]));
+        }
+    }
+
+    private void removeMedia() {
+        UserMediaModel item = getSelectedMedia();
+        if (item == null) {
+            return;
+        }
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Remover “" + item.getMedia().getTitle() + "” da sua estante?",
+                "Remover obra", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        if (answer == JOptionPane.YES_OPTION) {
+            applyShelfAction(() -> libraryService.removeMedia(item));
+        }
+    }
+
+    private boolean applyShelfAction(Runnable action) {
+        try {
+            action.run();
+        } catch (IllegalArgumentException error) {
+            JOptionPane.showMessageDialog(this, error.getMessage(), "Não foi possível concluir a ação",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        refreshView();
+        return true;
     }
 
     private UserMediaModel getSelectedMedia() {
