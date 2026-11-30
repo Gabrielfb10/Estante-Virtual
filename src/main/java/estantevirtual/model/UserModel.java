@@ -8,6 +8,8 @@ public class UserModel {
     private String name;
     private int level;
     private int xp;
+    private long pagesRead;
+    private long secondsListened;
     private List<UserMediaModel> shelf;
 
     public UserModel (Long id, String name) {
@@ -20,8 +22,8 @@ public class UserModel {
 
     public void addXp (int amount) {
         xp += amount;
-        while (xp >= level * 10) {
-            xp -= level * 10;
+        while (xp >= getXpForNextLevel()) {
+            xp -= getXpForNextLevel();
             level ++;
         }
     }
@@ -29,6 +31,11 @@ public class UserModel {
     public int getLevel () { return level; }
 
     public int getXp () { return xp; }
+    public int getXpForNextLevel() { return level * 10; }
+    public long getPagesRead() { return pagesRead; }
+    public long getSecondsListened() { return secondsListened; }
+    public void addPagesRead(int pages) { pagesRead += pages; }
+    public void addSecondsListened(int seconds) { secondsListened += seconds; }
 
     public List<UserMediaModel> getShelf () { return shelf; }
 

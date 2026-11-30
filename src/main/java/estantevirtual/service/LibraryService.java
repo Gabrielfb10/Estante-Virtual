@@ -1,5 +1,7 @@
 package estantevirtual.service;
 
+import estantevirtual.model.AudioBookModel;
+import estantevirtual.model.BookModel;
 import estantevirtual.model.MediaModel;
 import estantevirtual.model.UserMediaModel;
 import estantevirtual.model.UserModel;
@@ -69,11 +71,18 @@ public class LibraryService {
             return;
         }
 
-        int xp = userMedia.getMedia()
+        MediaModel media = userMedia.getMedia();
+        int xp = media
                 .getXpCalculator()
                 .calculateXp(rewardedProgress, progress);
         userMedia.setProgress(progress);
         user.addXp(xp);
+        int newUnits = progress - rewardedProgress;
+        if (media instanceof BookModel) {
+            user.addPagesRead(newUnits);
+        } else if (media instanceof AudioBookModel) {
+            user.addSecondsListened(newUnits);
+        }
         userMedia.markRewardedProgress();
     }
 
