@@ -34,6 +34,10 @@ public class UserMediaModel {
 
     public int getProgress () { return progress; }
 
+    public Double getRating () { return rating; }
+
+    public ReadingStatusEnum getStatus () { return status; }
+
     public int getRewardedProgress () { return rewardedProgress; }
     //Agora calcula a porcentagem corretamente
     public double getProgressPercentage () { return 100.0 * progress/media.getTotalUnits(); }
