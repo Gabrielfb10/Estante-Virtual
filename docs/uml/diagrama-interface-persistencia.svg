@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1566" height="820" viewBox="0 0 1566 820">
+  <defs>
+    <marker id="m-vee" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1.5 L 10.5 6 L 1 10.5" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="m-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+      <polygon points="1,1.5 13,7 1,12.5" fill="#FFFFFF" stroke="#4A6075" stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+    <marker id="m-comp" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="14" markerHeight="11" orient="auto">
+      <polygon points="1,6 7.5,1.5 14,6 7.5,10.5" fill="#4A6075" stroke="#4A6075" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect width="1566" height="820" fill="#FFFFFF"/>
+  <text x="783" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#183F66">Interface Swing e Armazenamento Local</text>
+  <path d="M 297 284 L 389 284" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-vee)"/>
+<rect x="312.0" y="262.5" width="62" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="343" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">«create»</text>
+<path d="M 173 237 L 173.0 96.0 Q 173 92 177.0 92.0 L 1271.0 92.0 Q 1275 92 1275.0 96.0 L 1275 173" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-vee)"/>
+<rect x="693.0" y="73.5" width="62" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="724" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">«create»</text>
+<path d="M 921 284 L 1031 284" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m-vee)"/>
+<rect x="919.0" y="261.5" width="114" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="976" y="274" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">salva alterações</text>
+<rect x="1006.5" y="287.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="1015" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">1</text>
+<path d="M 465 440 L 465.0 458.0 Q 465 462 461.0 462.0 L 120.0 462.0 Q 116 462 116.0 466.0 L 116 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-vee)"/>
+<rect x="118.5" y="444.5" width="43" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="140" y="457" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">«use»</text>
+<path d="M 541 440 L 541.0 478.0 Q 541 482 537.0 482.0 L 284.0 482.0 Q 280 482 280.0 486.0 L 280 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-vee)"/>
+<rect x="267.0" y="464.5" width="62" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="298" y="477" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">«create»</text>
+<path d="M 617 440 L 617.0 498.0 Q 617 502 613.0 502.0 L 453.0 502.0 Q 449 502 449.0 506.0 L 449 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#m-comp)"/>
+<rect x="592.5" y="443.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="601" y="456" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">1</text>
+<rect x="454.5" y="521.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="463" y="534" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">2</text>
+<path d="M 693 440 L 693.0 518.0 Q 693 522 689.0 522.0 L 642.0 522.0 Q 638 522 638.0 526.0 L 638 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m-vee)"/>
+<rect x="645.5" y="521.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="654" y="534" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">1</text>
+<path d="M 769 440 L 769.0 498.0 Q 769 502 773.0 502.0 L 828.0 502.0 Q 832 502 832.0 506.0 L 832 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m-vee)"/>
+<rect x="809.5" y="521.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="818" y="534" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">1</text>
+<path d="M 845 440 L 845.0 458.0 Q 845 462 849.0 462.0 L 1183.0 462.0 Q 1187 462 1187.0 466.0 L 1187 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-vee)"/>
+<rect x="985.0" y="444.5" width="62" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="1016" y="457" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">«create»</text>
+<path d="M 1275 395 L 1275 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-vee)"/>
+<rect x="1275.5" y="461.5" width="107" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="1329" y="474" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">carrega e salva</text>
+<path d="M 1107 395 L 1107.0 518.0 Q 1107 522 1103.0 522.0 L 860.0 522.0 Q 856 522 856.0 526.0 L 856 544" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-vee)"/>
+<rect x="960.5" y="504.5" width="43" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="982" y="517" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">«use»</text>
+<path d="M 449 582 L 449 738" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#m-comp)"/>
+<rect x="426.5" y="591.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="435" y="604" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">1</text>
+<rect x="426.5" y="715.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="435" y="728" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">1</text>
+<rect x="450.0" y="651.5" width="114" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="507" y="664" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">organiza cartões</text>
+<path d="M 1195 686 L 1195.0 706.0 Q 1195 710 1191.0 710.0 L 642.0 710.0 Q 638 710 638.0 706.0 L 638 582" fill="none" stroke="#4A6075" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m-vee)"/>
+<rect x="854.0" y="691.5" width="126" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="917" y="704" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">serviço restaurado</text>
+<rect x="645.5" y="587.5" width="17" height="17.5" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="654" y="600" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" fill="#2E4053">1</text>
+<g class="uml-class" data-id="EstanteVirtual">
+<rect x="50" y="240" width="249" height="94" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="48" y="237" width="249" height="94" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<path d="M 52 237 H 293 Q 297 237 297 241 V 275 H 48 V 241 Q 48 237 52 237 Z" fill="#6546A5"/>
+<text x="172.5" y="261" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF">EstanteVirtual</text>
+<line x1="48" y1="275" x2="297" y2="275" stroke="#6546A5" stroke-width="1.2"/>
+<text x="64" y="298" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32" text-decoration="underline">+main(args : String[]) : void</text>
+<text x="64" y="316" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32" text-decoration="underline">-openLibrary() : void</text>
+</g>
+<g class="uml-class" data-id="MainFrame">
+<rect x="391" y="131" width="532" height="312" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="389" y="128" width="532" height="312" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<path d="M 393 128 H 917 Q 921 128 921 132 V 166 H 389 V 132 Q 389 128 393 128 Z" fill="#6546A5"/>
+<text x="655" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF">MainFrame</text>
+<line x1="389" y1="166" x2="921" y2="166" stroke="#6546A5" stroke-width="1.2"/>
+<text x="405" y="189" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-mediaService : MediaService</text>
+<text x="405" y="207" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-repository : JsonLibraryRepository</text>
+<text x="405" y="225" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-libraryService : LibraryService</text>
+<text x="405" y="243" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-catalog : List&lt;MediaModel&gt;</text>
+<text x="405" y="261" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-coverPaths : Map&lt;Long, String&gt;</text>
+<text x="405" y="279" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-openItem : UserMediaModel</text>
+<line x1="389" y1="294" x2="921" y2="294" stroke="#6546A5" stroke-width="1.2"/>
+<text x="405" y="317" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">+MainFrame(repository : JsonLibraryRepository, saved : LibraryData)</text>
+<text x="405" y="335" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-refreshView() : void</text>
+<text x="405" y="353" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-showDetails(item : UserMediaModel) : void</text>
+<text x="405" y="371" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-editMedia(media : MediaModel) : void</text>
+<text x="405" y="389" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-updateProgress(item : UserMediaModel) : void</text>
+<text x="405" y="407" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-autosave(successMessage : String) : void</text>
+<text x="405" y="425" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-saveChanges() : boolean</text>
+</g>
+<g class="uml-class" data-id="JsonLibraryRepository">
+<rect x="1033" y="176" width="487" height="222" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="1031" y="173" width="487" height="222" rx="4" fill="#FFFFFF" stroke="#825424" stroke-width="1.6"/>
+<path d="M 1035 173 H 1514 Q 1518 173 1518 177 V 211 H 1031 V 177 Q 1031 173 1035 173 Z" fill="#825424"/>
+<text x="1274.5" y="197" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF">JsonLibraryRepository</text>
+<line x1="1031" y1="211" x2="1518" y2="211" stroke="#825424" stroke-width="1.2"/>
+<text x="1047" y="234" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-directory : Path</text>
+<text x="1047" y="252" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-dataFile : Path</text>
+<line x1="1031" y1="267" x2="1518" y2="267" stroke="#825424" stroke-width="1.2"/>
+<text x="1047" y="290" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">+JsonLibraryRepository(directory : Path)</text>
+<text x="1047" y="308" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">+load() : LibraryData</text>
+<text x="1047" y="326" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">+save(data : LibraryData) : void</text>
+<text x="1047" y="344" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">+saveCover(mediaId : long, image : BufferedImage) : String</text>
+<text x="1047" y="362" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">+loadCover(mediaId : long, relative : String) : BufferedImage</text>
+<text x="1047" y="380" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">+deleteCover(mediaId : long) : void</text>
+</g>
+<g class="uml-class" data-id="ShelfStyle">
+<rect x="50" y="547" width="136" height="38" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="48" y="544" width="136" height="38" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<rect x="48" y="544" width="136" height="38" rx="4" fill="#F4F6FA" stroke="#6546A5" stroke-width="1.6"/>
+<text x="116" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#6546A5">ShelfStyle</text>
+</g>
+<g class="uml-class" data-id="MediaCover">
+<rect x="214" y="547" width="136" height="38" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="212" y="544" width="136" height="38" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<rect x="212" y="544" width="136" height="38" rx="4" fill="#F4F6FA" stroke="#6546A5" stroke-width="1.6"/>
+<text x="280" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#6546A5">MediaCover</text>
+</g>
+<g class="uml-class" data-id="GalleryPage">
+<rect x="378" y="547" width="146" height="38" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="376" y="544" width="146" height="38" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<rect x="376" y="544" width="146" height="38" rx="4" fill="#F4F6FA" stroke="#6546A5" stroke-width="1.6"/>
+<text x="449" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#6546A5">GalleryPage</text>
+</g>
+<g class="uml-class" data-id="LibraryService">
+<rect x="552" y="547" width="176" height="38" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="550" y="544" width="176" height="38" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<rect x="550" y="544" width="176" height="38" rx="4" fill="#F4F6FA" stroke="#6546A5" stroke-width="1.6"/>
+<text x="638" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#6546A5">LibraryService</text>
+</g>
+<g class="uml-class" data-id="MediaService">
+<rect x="756" y="547" width="156" height="38" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="754" y="544" width="156" height="38" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<rect x="754" y="544" width="156" height="38" rx="4" fill="#F4F6FA" stroke="#6546A5" stroke-width="1.6"/>
+<text x="832" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#6546A5">MediaService</text>
+</g>
+<g class="uml-class" data-id="LibraryData">
+<rect x="1137" y="547" width="280" height="142" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="1135" y="544" width="280" height="142" rx="4" fill="#FFFFFF" stroke="#825424" stroke-width="1.6"/>
+<path d="M 1139 544 H 1411 Q 1415 544 1415 548 V 594 H 1135 V 548 Q 1135 544 1139 544 Z" fill="#825424"/>
+<text x="1275" y="562" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#FFFFFF">«record»</text>
+<text x="1275" y="582" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF">LibraryData</text>
+<line x1="1135" y1="594" x2="1415" y2="594" stroke="#825424" stroke-width="1.2"/>
+<text x="1151" y="617" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-users : List&lt;UserModel&gt;</text>
+<text x="1151" y="635" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-catalog : List&lt;MediaModel&gt;</text>
+<text x="1151" y="653" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-coverPaths : Map&lt;Long, String&gt;</text>
+<text x="1151" y="671" font-family="'Consolas', 'Courier New', monospace" font-size="12.2" fill="#1A1D32">-libraryService : LibraryService</text>
+</g>
+<g class="uml-class" data-id="ShelfGallery">
+<rect x="373" y="741" width="156" height="38" rx="5" fill="#183F66" opacity="0.06"/>
+<rect x="371" y="738" width="156" height="38" rx="4" fill="#FFFFFF" stroke="#6546A5" stroke-width="1.6"/>
+<rect x="371" y="738" width="156" height="38" rx="4" fill="#F4F6FA" stroke="#6546A5" stroke-width="1.6"/>
+<text x="449" y="762" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#6546A5">ShelfGallery</text>
+</g>
+</svg>

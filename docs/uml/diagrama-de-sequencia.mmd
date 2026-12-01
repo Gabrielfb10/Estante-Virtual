@@ -1,0 +1,65 @@
+sequenceDiagram
+    autonumber
+    actor Usuario as Usuário
+    participant MainFrame as :MainFrame
+    participant LibraryService as :LibraryService
+    participant UserMedia as :UserMediaModel
+    participant Media as :MediaModel
+    participant XPCalc as :XPCalculator
+    participant User as :UserModel
+    participant Repo as :JsonLibraryRepository
+
+    Usuario->>MainFrame: Informa novo progresso na tela
+    activate MainFrame
+    MainFrame->>LibraryService: updateProgress(userMedia, progress)
+    activate LibraryService
+    LibraryService->>UserMedia: getUser()
+    UserMedia-->>LibraryService: user
+    LibraryService->>User: getShelf()
+    User-->>LibraryService: shelf (valida se a obra está na estante)
+    LibraryService->>UserMedia: getRewardedProgress()
+    UserMedia-->>LibraryService: rewardedProgress
+
+    alt progress <= rewardedProgress (trecho já premiado ou retorno)
+        LibraryService->>UserMedia: setProgress(progress)
+        alt progresso válido
+            UserMedia-->>LibraryService: atualiza progress e status (sem novo XP)
+            LibraryService-->>MainFrame: retorno
+            MainFrame->>MainFrame: refreshView()
+            MainFrame->>Repo: save(data)
+            Repo-->>MainFrame: grava dados/estante.json
+            MainFrame-->>Usuario: exibe "Progresso atualizado."
+        else progresso inválido (< 0, < atual ou status DROPPED)
+            UserMedia-->>LibraryService: «exception» IllegalArgumentException
+            LibraryService-->>MainFrame: «exception» IllegalArgumentException
+            MainFrame-->>Usuario: showError(mensagem) — mantém progresso e XP
+        end
+    else progress > rewardedProgress (novo progresso)
+        LibraryService->>UserMedia: getMedia()
+        UserMedia-->>LibraryService: media
+        LibraryService->>Media: getXpCalculator()
+        Note right of Media: Polimorfismo: BookModel retorna BookXPCalculator<br/>AudioBookModel retorna AudioBookXPCalculator
+        Media-->>LibraryService: calculator : XPCalculator
+        LibraryService->>XPCalc: calculateXp(rewardedProgress, progress)
+        XPCalc-->>LibraryService: xp
+        LibraryService->>UserMedia: setProgress(progress)
+        alt progresso válido (entre atual e total, status != DROPPED)
+            UserMedia-->>LibraryService: atualiza progress e status (IN_PROGRESS / COMPLETED)
+            LibraryService->>User: addXp(xp)
+            User-->>LibraryService: soma XP e sobe nível se atingir level * 10
+            LibraryService->>User: addPagesRead(newUnits) / addSecondsListened(newUnits)
+            LibraryService->>UserMedia: markRewardedProgress()
+            LibraryService-->>MainFrame: retorno
+            MainFrame->>MainFrame: refreshView()
+            MainFrame->>Repo: save(data)
+            Repo-->>MainFrame: grava dados/estante.json
+            MainFrame-->>Usuario: exibe "Progresso atualizado."
+        else progresso inválido (> total ou status DROPPED)
+            UserMedia-->>LibraryService: «exception» IllegalArgumentException
+            Note over LibraryService,User: addXp() e markRewardedProgress() não são executados
+            LibraryService-->>MainFrame: «exception» IllegalArgumentException
+            MainFrame-->>Usuario: showError(mensagem) — sem alterar XP nem salvar
+        end
+    end
+    deactivate LibraryService
+    deactivate MainFrame
