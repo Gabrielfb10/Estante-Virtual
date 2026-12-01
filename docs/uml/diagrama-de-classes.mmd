@@ -1,63 +1,152 @@
 classDiagram
     direction TB
 
+    class EstanteVirtual {
+        +main(args : String[]) void$
+        -openLibrary() void$
+    }
+
+    class MainFrame {
+        -mediaService : MediaService
+        -repository : JsonLibraryRepository
+        -libraryService : LibraryService
+        -catalog : List~MediaModel~
+        -coverPaths : Map~Long, String~
+        -openItem : UserMediaModel
+        +MainFrame(repository : JsonLibraryRepository, saved : LibraryData)
+        -refreshView() void
+        -showDetails(item : UserMediaModel) void
+        -editMedia(media : MediaModel) void
+        -updateProgress(item : UserMediaModel) void
+        -autosave(successMessage : String) void
+        -saveChanges() boolean
+    }
+
+    class GalleryPage {
+        -gallery : ShelfGallery
+        ~showCards(cards : List~JPanel~) void
+    }
+
+    class ShelfGallery {
+        +doLayout() void
+        +getPreferredSize() Dimension
+    }
+
+    class MediaCover {
+        -audio : boolean
+        -image : BufferedImage
+        #paintComponent(graphics : Graphics) void
+    }
+
+    class ShelfStyle {
+        ~button(text : String) JButton$
+        ~progressBar(maximum : int, value : int) JProgressBar$
+    }
+
+    class JsonLibraryRepository {
+        -directory : Path
+        -dataFile : Path
+        +JsonLibraryRepository(directory : Path)
+        +load() LibraryData
+        +save(data : LibraryData) void
+        +saveCover(mediaId : long, image : BufferedImage) String
+        +loadCover(mediaId : long, relative : String) BufferedImage
+        +deleteCover(mediaId : long) void
+    }
+
+    class LibraryData {
+        <<record>>
+        -users : List~UserModel~
+        -catalog : List~MediaModel~
+        -coverPaths : Map~Long, String~
+        -libraryService : LibraryService
+    }
+
+    class MediaService {
+        +createBook(id : Long, title : String, author : String, genre : String, description : String, quantityPages : int) BookModel
+        +createAudioBook(id : Long, title : String, author : String, genre : String, description : String, durationSeconds : int) AudioBookModel
+        +updateMedia(media : MediaModel, title : String, author : String, genre : String, description : String) void
+    }
+
+    class RewardHistoryEntry {
+        <<record>>
+        -userId : long
+        -mediaId : long
+        -rewardedProgress : int
+    }
+
     class UserModel {
-        -Long id
-        -String name
-        -int level
-        -int xp
-        -List~UserMediaModel~ shelf
-        +addXp(int amount) void
+        -id : Long
+        -name : String
+        -level : int
+        -xp : int
+        -pagesRead : long
+        -secondsListened : long
+        -shelf : List~UserMediaModel~
+        +UserModel(id : Long, name : String)
+        +restore(id : long, name : String, level : int, xp : int, pagesRead : long, secondsListened : long) UserModel$
+        +addXp(amount : int) void
         +getLevel() int
+        +getXp() int
+        +getXpForNextLevel() int
+        +getPagesRead() long
+        +getSecondsListened() long
+        +addPagesRead(pages : int) void
+        +addSecondsListened(seconds : int) void
         +getShelf() List~UserMediaModel~
-        +addToShelf(UserMediaModel userMediaModel) void
-        +removeFromShelf(UserMediaModel userMediaModel) void
+        +addToShelf(item : UserMediaModel) void
+        +removeFromShelf(item : UserMediaModel) void
     }
 
     class UserMediaModel {
-        -Long id
-        -UserModel user
-        -MediaModel media
-        -int progress
-        -int rewardedProgress
-        -Double rating
-        -ReadingStatusEnum status
-        +UserMediaModel(Long id, UserModel user, MediaModel media)
-        +UserMediaModel(Long id, UserModel user, MediaModel media, int rewardedProgress)
+        -id : Long
+        -user : UserModel
+        -media : MediaModel
+        -progress : int
+        -rewardedProgress : int
+        -rating : Double
+        -status : ReadingStatusEnum
+        +UserMediaModel(id : Long, user : UserModel, media : MediaModel)
+        +UserMediaModel(id : Long, user : UserModel, media : MediaModel, rewardedProgress : int)
+        +restore(id : long, user : UserModel, media : MediaModel, progress : int, rewardedProgress : int, rating : Double, status : ReadingStatusEnum) UserMediaModel$
+        +getId() Long
         +getUser() UserModel
         +getMedia() MediaModel
         +getProgress() int
+        +getRating() Double
+        +getStatus() ReadingStatusEnum
         +getRewardedProgress() int
-        +setProgress(int progress) void
+        +setProgress(progress : int) void
         +markRewardedProgress() void
-        +setRating(double rating) void
-        +setStatus(ReadingStatusEnum status) void
+        +setRating(rating : double) void
+        +setStatus(status : ReadingStatusEnum) void
         +getProgressPercentage() double
     }
 
     class MediaModel {
         <<abstract>>
-        -Long id
-        -String title
-        -String author
-        -String genre
-        -String description
+        -id : Long
+        -title : String
+        -author : String
+        -genre : String
+        -description : String
+        +updateDetails(title : String, author : String, genre : String, description : String) void
         +getTotalUnits() int*
         +formatSize() String*
         +getXpCalculator() XPCalculator*
     }
 
     class BookModel {
-        -XPCalculator XP_CALCULATOR$
-        -int quantityPages
+        -XP_CALCULATOR : XPCalculator$
+        -quantityPages : int
         +getTotalUnits() int
         +formatSize() String
         +getXpCalculator() XPCalculator
     }
 
     class AudioBookModel {
-        -XPCalculator XP_CALCULATOR$
-        -int durationSeconds
+        -XP_CALCULATOR : XPCalculator$
+        -durationSeconds : int
         +getTotalUnits() int
         +formatSize() String
         +getXpCalculator() XPCalculator
@@ -73,37 +162,60 @@ classDiagram
 
     class XPCalculator {
         <<interface>>
-        +calculateXp(int previous, int current) int
+        +calculateXp(previous : int, current : int) int
     }
 
     class BookXPCalculator {
-        +calculateXp(int previous, int current) int
+        +calculateXp(previous : int, current : int) int
     }
 
     class AudioBookXPCalculator {
-        +calculateXp(int previous, int current) int
+        +calculateXp(previous : int, current : int) int
     }
 
     class LibraryService {
+        -nextUserMediaId : long
+        -rewardedHistory : Map~HistoryKey, Integer~
         +LibraryService()
-        +addMedia(UserModel user, MediaModel media) UserMediaModel
-        +updateProgress(UserMediaModel userMediaModel, int progress) void
-        +rateMedia(UserMediaModel userMediaModel, double rating) void
-        +changeStatus(UserMediaModel userMediaModel, ReadingStatusEnum status) void
-        +removeMedia(UserMediaModel userMediaModel) void
+        +LibraryService(nextUserMediaId : long, history : List~RewardHistoryEntry~)
+        +getNextUserMediaId() long
+        +getRewardHistory() List~RewardHistoryEntry~
+        +addMedia(user : UserModel, media : MediaModel) UserMediaModel
+        +updateProgress(userMedia : UserMediaModel, progress : int) void
+        +rateMedia(userMedia : UserMediaModel, rating : double) void
+        +changeStatus(userMedia : UserMediaModel, status : ReadingStatusEnum) void
+        +removeMedia(userMedia : UserMediaModel) void
     }
 
+    EstanteVirtual ..> MainFrame : «create»
+    EstanteVirtual ..> JsonLibraryRepository : «create»
+    MainFrame "1" *-- "2" GalleryPage : estante e catálogo
+    GalleryPage "1" *-- "1" ShelfGallery : organiza cartões
+    MainFrame ..> MediaCover : «create»
+    MainFrame ..> ShelfStyle : «use»
+    MainFrame --> "1" JsonLibraryRepository : salva alterações
+    MainFrame --> "1" LibraryService : executa ações
+    MainFrame --> "1" MediaService : cadastra obras
+    MainFrame ..> LibraryData : «create»
+    JsonLibraryRepository ..> LibraryData : carrega e salva
+    JsonLibraryRepository ..> MediaService : «use»
+    LibraryData --> "0..*" UserModel : usuários
+    LibraryData --> "0..*" MediaModel : catálogo
+    LibraryData --> "1" LibraryService : serviço restaurado
+    MediaService ..> BookModel : «create»
+    MediaService ..> AudioBookModel : «create»
+    LibraryService ..> RewardHistoryEntry : importa e exporta
     MediaModel <|-- BookModel
     MediaModel <|-- AudioBookModel
     XPCalculator <|.. BookXPCalculator
     XPCalculator <|.. AudioBookXPCalculator
     UserModel "1" *-- "0..*" UserMediaModel : possui
     UserMediaModel "0..*" --> "1" MediaModel : referencia
-    UserMediaModel --> ReadingStatusEnum : utiliza
+    UserMediaModel --> "1" ReadingStatusEnum : status
     LibraryService ..> UserMediaModel : gerencia
     LibraryService ..> UserModel : atualiza estante e XP
-    LibraryService ..> MediaModel : pede estratégia
+    LibraryService ..> MediaModel : solicita estratégia
     LibraryService ..> XPCalculator : calcula XP
-    MediaModel ..> XPCalculator : fornece estratégia
-    BookModel ..> BookXPCalculator : fornece
-    AudioBookModel ..> AudioBookXPCalculator : fornece
+    MediaModel ..> XPCalculator : retorna estratégia
+    BookModel ..> BookXPCalculator : instancia
+    AudioBookModel ..> AudioBookXPCalculator : instancia

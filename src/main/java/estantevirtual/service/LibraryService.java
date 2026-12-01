@@ -1,11 +1,14 @@
 package estantevirtual.service;
 
+import estantevirtual.model.AudioBookModel;
+import estantevirtual.model.BookModel;
 import estantevirtual.model.MediaModel;
 import estantevirtual.model.UserMediaModel;
 import estantevirtual.model.UserModel;
 import estantevirtual.model.enums.ReadingStatusEnum;
 import java.util.Objects;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class LibraryService {
@@ -14,6 +17,33 @@ public class LibraryService {
 
     private record HistoryKey(Long userId, Long mediaId) {}
     private final Map<HistoryKey, Integer> rewardedHistory = new HashMap<>();
+
+    public record RewardHistoryEntry(long userId, long mediaId, int rewardedProgress) {}
+
+    public LibraryService() {
+    }
+
+    public LibraryService(long nextUserMediaId, List<RewardHistoryEntry> history) {
+        if (nextUserMediaId < 1) {
+            throw new IllegalArgumentException("O próximo ID de acompanhamento é inválido.");
+        }
+        this.nextUserMediaId = nextUserMediaId;
+        for (RewardHistoryEntry entry : history) {
+            HistoryKey key = new HistoryKey(entry.userId(), entry.mediaId());
+            if (entry.rewardedProgress() < 0 || rewardedHistory.putIfAbsent(key, entry.rewardedProgress()) != null) {
+                throw new IllegalArgumentException("O histórico de XP contém uma entrada inválida ou repetida.");
+            }
+        }
+    }
+
+    public long getNextUserMediaId() { return nextUserMediaId; }
+
+    public List<RewardHistoryEntry> getRewardHistory() {
+        return rewardedHistory.entrySet().stream()
+                .map(entry -> new RewardHistoryEntry(
+                        entry.getKey().userId(), entry.getKey().mediaId(), entry.getValue()))
+                .toList();
+    }
 
     public UserMediaModel addMedia(UserModel user, MediaModel media){
         if (user == null || media == null) {
@@ -69,11 +99,18 @@ public class LibraryService {
             return;
         }
 
-        int xp = userMedia.getMedia()
+        MediaModel media = userMedia.getMedia();
+        int xp = media
                 .getXpCalculator()
                 .calculateXp(rewardedProgress, progress);
         userMedia.setProgress(progress);
         user.addXp(xp);
+        int newUnits = progress - rewardedProgress;
+        if (media instanceof BookModel) {
+            user.addPagesRead(newUnits);
+        } else if (media instanceof AudioBookModel) {
+            user.addSecondsListened(newUnits);
+        }
         userMedia.markRewardedProgress();
     }
 

@@ -10,13 +10,14 @@ O sistema também contará com elementos de gamificação, incentivando o progre
 
 ## ⚙️ Funcionalidades previstas
 
-- Cadastro e gerenciamento de livros e audiolivros.
-- Organização das mídias em uma estante pessoal.
+- Cadastro de livros e audiolivros no catálogo compartilhado.
+- Inclusão de obras do catálogo na estante pessoal pelo botão **Adicionar à estante**.
 - Registro do progresso de leitura ou escuta.
 - Gerenciamento do status das mídias.
 - Avaliação das mídias cadastradas.
 - Sistema de XP e níveis baseado no progresso.
 - Interface gráfica desenvolvida com Java Swing.
+- Salvamento automático da estante, do catálogo e das capas.
 
 ## 🛠️ Tecnologias
 
@@ -24,10 +25,11 @@ O sistema também contará com elementos de gamificação, incentivando o progre
 |---|---|
 | Java | Desenvolvimento da aplicação |
 | Java Swing | Interface gráfica |
+| FlatLaf | Tema da interface Swing |
+| Gson | Leitura e gravação do arquivo JSON |
 | Git e GitHub | Versionamento e colaboração |
 | VS Code / IntelliJ IDEA | Ambiente de desenvolvimento |
-| Assert (Java) | Testes unitários iniciais |
-| SQLite ou arquivos locais | Persistência de dados (em avaliação) |
+| Assert (Java) | Testes das regras de negócio |
 
 ## 🏗️ Arquitetura e conceitos de POO
 
@@ -43,7 +45,7 @@ O projeto busca aplicar os principais conceitos de Programação Orientada a Obj
 
 ### Diagrama de classes UML
 
-O diagrama apresenta as classes principais, seus relacionamentos e as estratégias de cálculo de XP. Para facilitar a leitura, a visualização abaixo está dividida em três partes, em formato vetorial.
+O diagrama apresenta as classes principais, seus relacionamentos, as estratégias de XP e o salvamento local. A visualização está dividida em quatro partes.
 
 [Abrir diagrama completo em SVG](docs/uml/diagrama-de-classes.svg) · [Abrir PNG em alta resolução](docs/uml/diagrama-de-classes.png) · [Código Mermaid](docs/uml/diagrama-de-classes.mmd)
 
@@ -53,7 +55,7 @@ O diagrama apresenta as classes principais, seus relacionamentos e as estratégi
 
 #### Usuários e acompanhamento
 
-A classe `MediaModel` aparece como referência nesta parte. Seus atributos e métodos estão na visualização de mídias acima.
+A classe `MediaModel` aparece em formato compacto (sem listar atributos e métodos, conforme permitido pela UML), pois já está detalhada na visualização de mídias acima.
 
 ![Usuários, progresso, avaliação e status das mídias](docs/uml/diagrama-acompanhamento.svg)
 
@@ -63,12 +65,26 @@ O `LibraryService` pede a estratégia de XP à mídia por meio de `getXpCalculat
 
 ![LibraryService e as estratégias de cálculo de XP](docs/uml/diagrama-xp.svg)
 
+#### Interface Swing e armazenamento
+
+`EstanteVirtual` abre os dados e inicializa o `MainFrame`. A janela usa `LibraryService` para aplicar as regras e entrega um `LibraryData` ao `JsonLibraryRepository` para salvar as alterações.
+
+![Interface Swing e persistência em JSON](docs/uml/diagrama-interface-persistencia.svg)
+
 <details>
 <summary>Visualizar o diagrama completo</summary>
 
 ![Diagrama de classes UML completo da Estante Virtual](docs/uml/diagrama-de-classes.svg)
 
 </details>
+
+### Diagrama de sequência UML
+
+O diagrama abaixo detalha o fluxo completo de atualização de progresso de uma obra — desde a entrada do usuário no `MainFrame`, passando pelo cálculo polimórfico de XP via `XPCalculator` no `LibraryService`, atualização de nível no `UserModel`, persistência no `JsonLibraryRepository` e tratamento de valores inválidos.
+
+[Abrir diagrama de sequência em SVG](docs/uml/diagrama-de-sequencia.svg) · [Abrir PNG em alta resolução](docs/uml/diagrama-de-sequencia.png) · [Código Mermaid](docs/uml/diagrama-de-sequencia.mmd)
+
+![Diagrama de sequência UML — Registrar progresso e calcular XP](docs/uml/diagrama-de-sequencia.svg)
 
 ### Padrão de projeto — Strategy
 
@@ -89,44 +105,78 @@ Estante-Virtual/
 │   │       └── estantevirtual/
 │   │           ├── EstanteVirtual.java
 │   │           ├── model/
+│   │           ├── repository/
 │   │           ├── service/
 │   │           ├── strategy/
 │   │           └── view/
 │   └── test/
 │       └── java/
 │           └── estantevirtual/
+│               ├── TestSuite.java
+│               ├── TestSupport.java
 │               ├── model/
+│               ├── repository/
 │               ├── service/
 │               └── strategy/
 ├── docs/
 │   └── uml/
+├── test.ps1
 └── README.md
 ```
 
 | Pasta | Responsabilidade |
 |---|---|
 | `src/main/java/estantevirtual/model` | Classes de usuários, mídias e acompanhamento de leitura. |
+| `src/main/java/estantevirtual/repository` | Armazenamento de dados em JSON e das capas em arquivos locais. |
 | `src/main/java/estantevirtual/service` | Coordenação das operações da estante. |
 | `src/main/java/estantevirtual/strategy` | Interface e implementações do cálculo de XP. |
 | `src/main/java/estantevirtual/view` | Janelas e componentes da interface Swing. |
 | `src/test/java/estantevirtual` | Testes organizados conforme os pacotes das classes. |
 | `docs/uml` | Diagramas UML do projeto. |
 
-O arquivo [EstanteVirtual.java](src/main/java/estantevirtual/EstanteVirtual.java) é o ponto de entrada da aplicação. Atualmente, ele declara o pacote `estantevirtual` e o método `main`, ainda sem as operações de inicialização do sistema.
-
-As pastas de pacotes e testes ainda estão vazias. O Git passa a versioná-las quando seus primeiros arquivos forem adicionados.
+O arquivo [EstanteVirtual.java](src/main/java/estantevirtual/EstanteVirtual.java) é o ponto de entrada da interface Swing.
 
 ## 🚀 Instalação e execução
 
-O projeto está em fase inicial de desenvolvimento.
+Use o JDK 21 e baixe o FlatLaf e o Gson na pasta `lib` do projeto. No PowerShell:
 
-As instruções de compilação e execução, incluindo a versão do JDK e os comandos `javac` e `java`, serão disponibilizadas após a definição da estrutura e das dependências da aplicação.
+```powershell
+New-Item -ItemType Directory -Force -Path lib | Out-Null
+Invoke-WebRequest 'https://repo.maven.apache.org/maven2/com/formdev/flatlaf/3.8/flatlaf-3.8.jar' -OutFile 'lib/flatlaf-3.8.jar'
+Invoke-WebRequest 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar' -OutFile 'lib/gson-2.15.0.jar'
+```
 
-## 📌 Status do projeto
+No IntelliJ, adicione os dois JARs ao módulo em **File → Project Structure → Modules → Dependencies** e execute o `main()` de `estantevirtual.EstanteVirtual`. Use a raiz do projeto como **Working directory**.
 
-**Em desenvolvimento — Etapa de planejamento e modelagem.**
+Para compilar e executar pelo PowerShell a partir da raiz do projeto:
 
-As próximas etapas incluem o refinamento do diagrama UML, a implementação das classes principais, a definição do mecanismo de persistência, o desenvolvimento da interface gráfica e a elaboração dos testes.
+```powershell
+$sources = @(Get-ChildItem src/main/java -Recurse -Filter *.java | Select-Object -ExpandProperty FullName)
+javac -encoding UTF-8 -cp 'lib/*' -d out @sources
+if ($LASTEXITCODE -eq 0) {
+    java -cp 'out;lib/*' estantevirtual.EstanteVirtual
+}
+```
+
+### Dados salvos
+
+A aplicação salva automaticamente as alterações em `dados/estante.json` e copia as capas para `dados/capas/`. Na próxima abertura pela mesma pasta, recupera usuários, catálogo, estantes, avaliações, progresso, XP e recompensas de obras removidas.
+
+Para fazer uma cópia dos dados, feche a aplicação e copie a pasta `dados` inteira. Se o JSON estiver inválido, a aplicação informa o problema e preserva o arquivo.
+
+### Testes automatizados
+
+Na raiz do projeto, execute a suíte pelo PowerShell com o JDK 21.
+
+```powershell
+./test.ps1
+```
+
+O script usa o JDK configurado em `JAVA_HOME` ou os comandos `javac` e `java` do terminal. Para indicar outra instalação, passe `-JdkHome` com o caminho da pasta do JDK. A suíte usa o Gson para os testes de persistência e roda sem abrir a interface.
+
+A execução cobre validações dos modelos, cadastro de mídias, XP de livros e audiolivros, mudanças de nível e status, avaliações e recuperação dos dados após reabrir. O script usa `java -ea` para ativar os `assert` e retorna um código diferente de zero se a compilação ou algum teste falhar. Pelo IntelliJ, execute `estantevirtual.TestSuite` em `src/test/java` com `-ea` nas opções da JVM.
+
+Cada cenário conta como um teste. A suíte executa os cenários restantes quando um falha e exibe o total no formato `Testes aprovados: x/y`.
 
 ## 👥 Desenvolvedores
 

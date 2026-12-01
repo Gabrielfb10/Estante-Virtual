@@ -2,6 +2,7 @@ package estantevirtual.service;
 
 import estantevirtual.model.AudioBookModel;
 import estantevirtual.model.BookModel;
+import estantevirtual.model.MediaModel;
 
 public class MediaService {
     public BookModel createBook(Long id, String title, String author,
@@ -38,5 +39,13 @@ public class MediaService {
 
         return new AudioBookModel(id, title, author, genre, description, durationSeconds);
     }
+
+    public void updateMedia(MediaModel media, String title, String author,
+                            String genre, String description) {
+        if (media == null) {
+            throw new IllegalArgumentException("Informe a obra para editar!");
+        }
+        media.updateDetails(title, author, genre, description);
     }
+}
 

@@ -8,6 +8,8 @@ public class UserModel {
     private String name;
     private int level;
     private int xp;
+    private long pagesRead;
+    private long secondsListened;
     private List<UserMediaModel> shelf;
 
     public UserModel (Long id, String name) {
@@ -18,10 +20,23 @@ public class UserModel {
         this.shelf = new ArrayList<>();
     }
 
+    public static UserModel restore(long id, String name, int level, int xp,
+                                    long pagesRead, long secondsListened) {
+        UserModel user = new UserModel(id, name);
+        if (level < 1 || xp < 0 || pagesRead < 0 || secondsListened < 0) {
+            throw new IllegalArgumentException("Os totais de leitura ou de XP do usuário são inválidos.");
+        }
+        user.level = level;
+        user.xp = xp;
+        user.pagesRead = pagesRead;
+        user.secondsListened = secondsListened;
+        return user;
+    }
+
     public void addXp (int amount) {
         xp += amount;
-        while (xp >= level * 10) {
-            xp -= level * 10;
+        while (xp >= getXpForNextLevel()) {
+            xp -= getXpForNextLevel();
             level ++;
         }
     }
@@ -29,6 +44,11 @@ public class UserModel {
     public int getLevel () { return level; }
 
     public int getXp () { return xp; }
+    public int getXpForNextLevel() { return level * 10; }
+    public long getPagesRead() { return pagesRead; }
+    public long getSecondsListened() { return secondsListened; }
+    public void addPagesRead(int pages) { pagesRead += pages; }
+    public void addSecondsListened(int seconds) { secondsListened += seconds; }
 
     public List<UserMediaModel> getShelf () { return shelf; }
 
