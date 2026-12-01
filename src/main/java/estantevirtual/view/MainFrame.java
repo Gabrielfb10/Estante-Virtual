@@ -5,6 +5,8 @@ import estantevirtual.model.MediaModel;
 import estantevirtual.model.UserMediaModel;
 import estantevirtual.model.UserModel;
 import estantevirtual.model.enums.ReadingStatusEnum;
+import estantevirtual.repository.JsonLibraryRepository;
+import estantevirtual.repository.LibraryData;
 import estantevirtual.service.LibraryService;
 import estantevirtual.service.MediaService;
 import java.awt.BorderLayout;
@@ -19,6 +21,8 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -58,11 +62,12 @@ import static estantevirtual.view.ShelfStyle.*;
 public class MainFrame extends JFrame {
     private static final Locale PORTUGUESE = Locale.forLanguageTag("pt-BR");
     private final MediaService mediaService = new MediaService();
-    private final LibraryService libraryService = new LibraryService();
-    private final List<MediaModel> catalog = new ArrayList<>();
+    private final JsonLibraryRepository repository;
+    private final LibraryService libraryService;
+    private final List<MediaModel> catalog;
+    private final Map<Long, String> coverPaths;
     private final Map<Long, BufferedImage> covers = new HashMap<>();
     private final JComboBox<UserModel> userSelector = new JComboBox<>();
-    private final JButton addMediaButton = primary("Adicionar obra");
     private final JLabel levelLabel = label("—", 26, true, INK);
     private final JLabel xpLabel = label("—", 13, false, MUTED);
     private final JProgressBar xpBar = progressBar(10, 0);
@@ -78,12 +83,33 @@ public class MainFrame extends JFrame {
     private final JPanel details = new JPanel(new BorderLayout(22, 16));
     private ReadingStatusEnum shelfFilter;
     private UserMediaModel openItem;
-    private long nextUserId = 1L;
-    private long nextMediaId = 1L;
+    private long nextUserId;
+    private long nextMediaId;
+    private boolean unsavedChanges;
 
-    public MainFrame() {
+    public MainFrame(JsonLibraryRepository repository, LibraryData saved) {
         super("Estante Virtual");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        this.repository = repository;
+        libraryService = saved.libraryService();
+        catalog = new ArrayList<>(saved.catalog());
+        coverPaths = new HashMap<>(saved.coverPaths());
+        nextUserId = saved.users().stream().mapToLong(UserModel::getId).max().orElse(0) + 1;
+        nextMediaId = catalog.stream().mapToLong(MediaModel::getId).max().orElse(0) + 1;
+        for (UserModel user : saved.users()) {
+            userSelector.addItem(user);
+        }
+        boolean unavailableCover = false;
+        for (Map.Entry<Long, String> entry : coverPaths.entrySet()) {
+            try {
+                covers.put(entry.getKey(), repository.loadCover(entry.getKey(), entry.getValue()));
+            } catch (IOException error) {
+                unavailableCover = true;
+            }
+        }
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent event) { closeLibrary(); }
+        });
         setMinimumSize(new Dimension(760, 630));
         setSize(1180, 850);
         setLocationRelativeTo(null);
@@ -105,11 +131,13 @@ public class MainFrame extends JFrame {
             if (openItem != null && openItem.getUser() != activeUser()) {
                 showHome();
             }
-            feedback.setText(" ");
+            showFeedback(" ");
             refreshView();
         });
-        addMediaButton.addActionListener(event -> addMedia());
         refreshView();
+        if (unavailableCover) {
+            showFeedback("Algumas capas não puderam ser carregadas. As obras continuam salvas.");
+        }
     }
 
     private JPanel createHeader() {
@@ -135,7 +163,6 @@ public class MainFrame extends JFrame {
         actions.add(userLabel);
         actions.add(userSelector);
         actions.add(newUserButton);
-        actions.add(addMediaButton);
         header.add(actions, BorderLayout.EAST);
         return header;
     }
@@ -159,10 +186,14 @@ public class MainFrame extends JFrame {
             @Override public void removeUpdate(DocumentEvent event) { refreshCatalog(); }
             @Override public void changedUpdate(DocumentEvent event) { refreshCatalog(); }
         });
-        JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 4));
-        searchRow.setOpaque(false);
-        searchRow.add(catalogSearch);
-        catalogTab.add(searchRow, BorderLayout.NORTH);
+        JButton registerMediaButton = primary("Cadastrar obra");
+        registerMediaButton.addActionListener(event -> registerMedia());
+        JPanel catalogActions = new JPanel(new BorderLayout(12, 0));
+        catalogActions.setOpaque(false);
+        catalogActions.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        catalogActions.add(catalogSearch, BorderLayout.WEST);
+        catalogActions.add(registerMediaButton, BorderLayout.EAST);
+        catalogTab.add(catalogActions, BorderLayout.NORTH);
         catalogTab.add(catalogPage.panel, BorderLayout.CENTER);
 
         tabs.addTab("Minha estante", shelf);
@@ -242,11 +273,11 @@ public class MainFrame extends JFrame {
         UserModel user = new UserModel(nextUserId++, name.strip());
         userSelector.addItem(user);
         userSelector.setSelectedItem(user);
+        autosave("Usuário cadastrado.");
     }
 
     private void refreshView() {
         UserModel user = activeUser();
-        addMediaButton.setEnabled(user != null);
         levelLabel.setText(user == null ? "—" : Integer.toString(user.getLevel()));
         xpLabel.setText(user == null ? "Selecione um usuário"
                 : user.getXp() + " / " + user.getXpForNextLevel() + " XP para o próximo nível");
@@ -273,8 +304,8 @@ public class MainFrame extends JFrame {
                 .toList();
         if (items.isEmpty()) {
             if (user.getShelf().isEmpty()) {
-                shelfPage.empty("Sua estante está vazia", "Cadastre um livro ou audiolivro para começar.",
-                        "Adicionar obra", this::addMedia);
+                shelfPage.empty("Sua estante está vazia", "Escolha um livro ou audiolivro do catálogo.",
+                        "Ver catálogo", () -> tabs.setSelectedIndex(1));
             } else {
                 shelfPage.empty("Nenhuma obra neste status", "Selecione outro filtro para ver suas obras.",
                         null, null);
@@ -283,7 +314,7 @@ public class MainFrame extends JFrame {
         }
 
         shelfPage.showCards(items.stream().map(item ->
-                mediaCard(item.getMedia(), item, "Ver detalhes", () -> showDetails(item), true)).toList());
+                mediaCard(item.getMedia(), item, "Ver detalhes", () -> showDetails(item), true, null)).toList());
     }
 
     private void refreshCatalog() {
@@ -296,8 +327,7 @@ public class MainFrame extends JFrame {
             if (catalog.isEmpty()) {
                 catalogPage.empty("O catálogo ainda não tem obras",
                         "As obras cadastradas ficam disponíveis para todos os usuários.",
-                        user == null ? "Novo usuário" : "Adicionar obra",
-                        user == null ? this::createUser : this::addMedia);
+                        null, null);
             } else {
                 catalogPage.empty("Nenhuma obra encontrada", "Tente outro título ou autor.", null, null);
             }
@@ -311,16 +341,16 @@ public class MainFrame extends JFrame {
         catalogPage.showCards(results.stream().map(media -> {
             UserMediaModel item = byMedia.get(media);
             if (item != null) {
-                return mediaCard(media, item, "Ver na estante", () -> showDetails(item), true);
+                return mediaCard(media, item, "Ver na estante", () -> showDetails(item), true, () -> editMedia(media));
             }
             return mediaCard(media, null, "Adicionar à estante", () ->
                     applyShelfAction(() -> libraryService.addMedia(user, media), "Obra adicionada à estante."),
-                    user != null);
+                    user != null, () -> editMedia(media));
         }).toList());
     }
 
     private JPanel mediaCard(MediaModel media, UserMediaModel item, String actionLabel, Runnable action,
-                             boolean actionEnabled) {
+                             boolean actionEnabled, Runnable editAction) {
         JPanel card = new JPanel(new BorderLayout(0, 9));
         surface(card, 11);
         MediaCover cover = new MediaCover(media instanceof AudioBookModel, covers.get(media.getId()), 136);
@@ -367,7 +397,18 @@ public class MainFrame extends JFrame {
         button.getAccessibleContext().setAccessibleName(actionLabel + " — " + media.getTitle());
         button.setEnabled(actionEnabled);
         button.addActionListener(event -> action.run());
-        card.add(button, BorderLayout.SOUTH);
+        if (editAction == null) {
+            card.add(button, BorderLayout.SOUTH);
+        } else {
+            JPanel cardActions = new JPanel(new GridLayout(0, 1, 0, 6));
+            cardActions.setOpaque(false);
+            cardActions.add(button);
+            JButton edit = button("Editar obra");
+            edit.getAccessibleContext().setAccessibleName("Editar obra — " + media.getTitle());
+            edit.addActionListener(event -> editAction.run());
+            cardActions.add(edit);
+            card.add(cardActions, BorderLayout.SOUTH);
+        }
         return card;
     }
 
@@ -399,6 +440,9 @@ public class MainFrame extends JFrame {
         MediaCover cover = new MediaCover(media instanceof AudioBookModel, covers.get(media.getId()), 275);
         coverCard.add(cover, BorderLayout.NORTH);
         coverCard.add(label(mediaType(media) + " · " + media.formatSize(), 13, false, MUTED), BorderLayout.CENTER);
+        JButton editMediaButton = button("Editar obra");
+        editMediaButton.addActionListener(event -> editMedia(media));
+        coverCard.add(editMediaButton, BorderLayout.SOUTH);
         JPanel left = new JPanel(new BorderLayout());
         left.setOpaque(false);
         left.setPreferredSize(new Dimension(248, 320));
@@ -470,11 +514,7 @@ public class MainFrame extends JFrame {
         details.repaint();
     }
 
-    private void addMedia() {
-        UserModel user = activeUser();
-        if (user == null) {
-            return;
-        }
+    private void registerMedia() {
         JComboBox<String> typeField = new JComboBox<>(new String[]{"Livro", "Audiolivro"});
         JTextField titleField = new JTextField(20);
         JTextField authorField = new JTextField(20);
@@ -511,7 +551,7 @@ public class MainFrame extends JFrame {
         form.add(new JLabel("Capa (opcional)"));
         form.add(chooseCover);
 
-        while (JOptionPane.showConfirmDialog(this, form, "Adicionar obra",
+        while (JOptionPane.showConfirmDialog(this, form, "Cadastrar obra",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
             try {
                 int size = Integer.parseInt(sizeField.getText().strip());
@@ -522,19 +562,102 @@ public class MainFrame extends JFrame {
                 MediaModel media = typeField.getSelectedIndex() == 0
                         ? mediaService.createBook(nextMediaId, title, author, genre, description, size)
                         : mediaService.createAudioBook(nextMediaId, title, author, genre, description, size);
-                libraryService.addMedia(user, media);
+                String coverPath = selectedCover[0] == null ? null
+                        : repository.saveCover(media.getId(), selectedCover[0]);
                 catalog.add(media);
-                if (selectedCover[0] != null) {
+                if (coverPath != null) {
+                    coverPaths.put(media.getId(), coverPath);
                     covers.put(media.getId(), selectedCover[0]);
                 }
                 nextMediaId++;
-                refreshView();
-                feedback.setText("Obra adicionada à estante.");
+                refreshCatalog();
+                autosave("Obra cadastrada no catálogo.");
                 return;
             } catch (NumberFormatException error) {
                 showError(sizeLabel.getText() + ": informe um número inteiro válido.");
             } catch (IllegalArgumentException error) {
                 showError(error.getMessage());
+            } catch (IOException error) {
+                showError("Não foi possível salvar a capa. " + error.getMessage());
+            }
+        }
+    }
+
+    private void editMedia(MediaModel media) {
+        JTextField titleField = new JTextField(media.getTitle(), 20);
+        JTextField authorField = new JTextField(media.getAuthor(), 20);
+        JTextField genreField = new JTextField(media.getGenre() == null ? "" : media.getGenre(), 20);
+        JTextField descriptionField = new JTextField(media.getDescription() == null ? "" : media.getDescription(), 20);
+        boolean hasCover = covers.containsKey(media.getId()) || coverPaths.containsKey(media.getId());
+        BufferedImage[] selectedCover = new BufferedImage[1];
+        boolean[] removeCover = new boolean[1];
+
+        JButton chooseCover = button(hasCover ? "Trocar imagem…" : "Escolher imagem…");
+        JButton clearCover = button("Remover");
+        clearCover.setEnabled(hasCover);
+        chooseCover.addActionListener(event -> {
+            BufferedImage image = chooseCover();
+            if (image != null) {
+                selectedCover[0] = image;
+                removeCover[0] = false;
+                chooseCover.setText("Nova capa escolhida");
+                clearCover.setEnabled(true);
+            }
+        });
+        clearCover.addActionListener(event -> {
+            selectedCover[0] = null;
+            removeCover[0] = true;
+            chooseCover.setText("Escolher imagem…");
+            clearCover.setEnabled(false);
+        });
+
+        JPanel coverActions = new JPanel(new GridLayout(1, 2, 6, 0));
+        coverActions.add(chooseCover);
+        coverActions.add(clearCover);
+
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        form.add(new JLabel("Tipo e tamanho"));
+        form.add(new JLabel(mediaType(media) + " · " + media.formatSize()));
+        form.add(new JLabel("Título"));
+        form.add(titleField);
+        form.add(new JLabel("Autor"));
+        form.add(authorField);
+        form.add(new JLabel("Gênero (opcional)"));
+        form.add(genreField);
+        form.add(new JLabel("Descrição (opcional)"));
+        form.add(descriptionField);
+        form.add(new JLabel("Capa (opcional)"));
+        form.add(coverActions);
+
+        while (JOptionPane.showConfirmDialog(this, form, "Editar obra",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+            String previousTitle = media.getTitle();
+            String previousAuthor = media.getAuthor();
+            String previousGenre = media.getGenre();
+            String previousDescription = media.getDescription();
+            try {
+                mediaService.updateMedia(media,
+                        titleField.getText().strip(),
+                        authorField.getText().strip(),
+                        genreField.getText().strip(),
+                        descriptionField.getText().strip());
+                if (selectedCover[0] != null) {
+                    String coverPath = repository.saveCover(media.getId(), selectedCover[0]);
+                    coverPaths.put(media.getId(), coverPath);
+                    covers.put(media.getId(), selectedCover[0]);
+                } else if (removeCover[0]) {
+                    repository.deleteCover(media.getId());
+                    coverPaths.remove(media.getId());
+                    covers.remove(media.getId());
+                }
+                refreshView();
+                autosave("Obra atualizada.");
+                return;
+            } catch (IllegalArgumentException error) {
+                showError(error.getMessage());
+            } catch (IOException error) {
+                media.updateDetails(previousTitle, previousAuthor, previousGenre, previousDescription);
+                showError("Não foi possível atualizar a capa. " + error.getMessage());
             }
         }
     }
@@ -548,26 +671,12 @@ public class MainFrame extends JFrame {
             return null;
         }
         File file = chooser.getSelectedFile();
-        try (var stream = ImageIO.createImageInputStream(file)) {
-            if (stream == null) {
-                throw new IOException("Imagem indisponível.");
-            }
-            var readers = ImageIO.getImageReaders(stream);
-            if (!readers.hasNext()) {
+        try {
+            BufferedImage image = ImageIO.read(file);
+            if (image == null) {
                 throw new IOException("Formato de imagem desconhecido.");
             }
-            var reader = readers.next();
-            try {
-                reader.setInput(stream);
-                int width = reader.getWidth(0);
-                int height = reader.getHeight(0);
-                int step = Math.max(1, Math.max(width, height) / 600);
-                var param = reader.getDefaultReadParam();
-                param.setSourceSubsampling(step, step, 0, 0);
-                return reader.read(0, param);
-            } finally {
-                reader.dispose();
-            }
+            return image;
         } catch (IOException error) {
             showError("Não foi possível ler a capa. Escolha uma imagem PNG ou JPEG válida.");
             return null;
@@ -648,8 +757,48 @@ public class MainFrame extends JFrame {
             return false;
         }
         refreshView();
-        feedback.setText(successMessage);
+        autosave(successMessage);
         return true;
+    }
+
+    private void autosave(String successMessage) {
+        unsavedChanges = true;
+        if (saveChanges()) {
+            showFeedback(successMessage);
+        }
+    }
+
+    private boolean saveChanges() {
+        List<UserModel> users = new ArrayList<>();
+        for (int i = 0; i < userSelector.getItemCount(); i++) {
+            users.add(userSelector.getItemAt(i));
+        }
+        try {
+            repository.save(new LibraryData(users, catalog, coverPaths, libraryService));
+            unsavedChanges = false;
+            return true;
+        } catch (IOException error) {
+            showFeedback("Há alterações pendentes de salvamento.");
+            showError("Não foi possível salvar as alterações. " + error.getMessage());
+            return false;
+        }
+    }
+
+    private void showFeedback(String text) {
+        feedback.setText(unsavedChanges ? "Há alterações pendentes de salvamento." : text);
+    }
+
+    private void closeLibrary() {
+        if (!unsavedChanges || saveChanges()) {
+            dispose();
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this,
+                "Deseja fechar e descartar as alterações que ainda não foram salvas?",
+                "Alterações pendentes", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE)
+                == JOptionPane.YES_OPTION) {
+            dispose();
+        }
     }
 
     private void showError(String message) {

@@ -38,6 +38,19 @@ public abstract class MediaModel {
     public String getDescription() {
         return description;
     }
+
+    public void updateDetails(String title, String author, String genre, String description) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Informe o título!");
+        }
+        if (author == null || author.isBlank()) {
+            throw new IllegalArgumentException("Informe o nome do autor!");
+        }
+        this.title = title;
+        this.author = author;
+        this.genre = genre;
+        this.description = description;
+    }
     //metodos abstratos
     public abstract int getTotalUnits();
 

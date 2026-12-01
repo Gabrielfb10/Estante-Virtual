@@ -20,6 +20,19 @@ public class UserModel {
         this.shelf = new ArrayList<>();
     }
 
+    public static UserModel restore(long id, String name, int level, int xp,
+                                    long pagesRead, long secondsListened) {
+        UserModel user = new UserModel(id, name);
+        if (level < 1 || xp < 0 || pagesRead < 0 || secondsListened < 0) {
+            throw new IllegalArgumentException("Os totais de leitura ou de XP do usuário são inválidos.");
+        }
+        user.level = level;
+        user.xp = xp;
+        user.pagesRead = pagesRead;
+        user.secondsListened = secondsListened;
+        return user;
+    }
+
     public void addXp (int amount) {
         xp += amount;
         while (xp >= getXpForNextLevel()) {

@@ -28,6 +28,23 @@ public class UserMediaModel {
         this.status = ReadingStatusEnum.PLANNED;
     }
 
+    public static UserMediaModel restore(long id, UserModel user, MediaModel media, int progress,
+                                         int rewardedProgress, Double rating, ReadingStatusEnum status) {
+        int total = media.getTotalUnits();
+        if (progress < 0 || progress > total || rewardedProgress < 0 || rewardedProgress > total
+                || status == null) {
+            throw new IllegalArgumentException("O progresso ou status da obra é inválido.");
+        }
+        UserMediaModel item = new UserMediaModel(id, user, media, rewardedProgress);
+        item.progress = progress;
+        item.status = status;
+        if (rating != null) {
+            item.setRating(rating);
+        }
+        return item;
+    }
+
+    public Long getId() { return id; }
     public UserModel getUser () { return user; }
 
     public MediaModel getMedia () { return media; }
