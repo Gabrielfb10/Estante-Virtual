@@ -119,6 +119,7 @@ Estante-Virtual/
 │               ├── service/
 │               └── strategy/
 ├── docs/
+│   ├── apresentacao-lp2.pdf
 │   └── uml/
 ├── test.ps1
 └── README.md
@@ -177,6 +178,10 @@ O script usa o JDK configurado em `JAVA_HOME` ou os comandos `javac` e `java` do
 A execução cobre validações dos modelos, cadastro de mídias, XP de livros e audiolivros, mudanças de nível e status, avaliações e recuperação dos dados após reabrir. O script usa `java -ea` para ativar os `assert` e retorna um código diferente de zero se a compilação ou algum teste falhar. Pelo IntelliJ, execute `estantevirtual.TestSuite` em `src/test/java` com `-ea` nas opções da JVM.
 
 Cada cenário conta como um teste. A suíte executa os cenários restantes quando um falha e exibe o total no formato `Testes aprovados: x/y`.
+
+## 🎞️ Apresentação
+
+[Slides da apresentação final (PDF)](docs/apresentacao-lp2.pdf)
 
 ## 👥 Desenvolvedores
 
